@@ -1,0 +1,176 @@
+/*
+ * WhatsApp Privacy Guard — Injected Content Styles v2
+ * Version: 2.0.0
+ *
+ * Browser support: Chrome 109+, Edge 109+, Brave, Opera 95+, Vivaldi,
+ *   Arc, Samsung Internet 20+, Yandex Browser, Kiwi (Android),
+ *   Firefox 109+, Waterfox, LibreWolf, Tor Browser, Floorp,
+ *   Safari 15.4+
+ *
+ * Vendor-prefix strategy
+ * ──────────────────────
+ *  -webkit-  Chrome, Edge, Brave, Opera, Vivaldi, Samsung Internet,
+ *            Safari, Kiwi, Arc, Yandex — covers ALL WebKit/Blink engines
+ *  -moz-     Firefox, Waterfox, LibreWolf, Tor Browser, Floorp
+ *            (most props unprefixed since FF35, kept for older forks)
+ *
+ * Performance notes
+ * ─────────────────
+ *  • filter: blur() is GPU-accelerated in all target browsers.
+ *  • Hover-reveal is CSS-only (no JS event-listeners per element).
+ *  • CSS custom properties (--wpg-*) are set by StyleEngine in JS.
+ */
+
+/* ============================================================
+   §1  CSS CUSTOM PROPERTIES (defaults; JS overrides at runtime)
+   ============================================================ */
+:root {
+  --wpg-blur-strength:  8px;     /* Blur radius                   */
+  --wpg-transition-dur: 0.30s;   /* Blur-on delay duration        */
+  --wpg-reveal-dur:     0.15s;   /* Hover reveal duration         */
+  --wpg-hover-delay:    0.08s;   /* Delay before reveal begins    */
+}
+
+/* ============================================================
+   §2  CORE BLUR RULE
+   Active when: html.wpg-active AND element has [data-wpg-blur]
+   ============================================================ */
+html.wpg-active [data-wpg-blur] {
+  /* Firefox (all versions with unprefixed support) */
+  filter:              blur(var(--wpg-blur-strength)) !important;
+  /* WebKit: Chrome <73, Safari <9, older Kiwi / Samsung Internet */
+  -webkit-filter:      blur(var(--wpg-blur-strength)) !important;
+
+  /* Transitions — WebKit prefix required for Safari */
+  -webkit-transition:
+    -webkit-filter var(--wpg-transition-dur) ease var(--wpg-hover-delay) !important;
+  -moz-transition:
+    filter var(--wpg-transition-dur) ease var(--wpg-hover-delay) !important;
+  transition:
+    filter var(--wpg-transition-dur) ease var(--wpg-hover-delay) !important;
+
+  /* Prevent text selection while blurred (all browsers) */
+  -webkit-user-select: none !important;   /* Chrome, Safari, Edge, Opera */
+  -moz-user-select:    none !important;   /* Firefox, Waterfox, LibreWolf */
+  -ms-user-select:     none !important;   /* Legacy Edge (pre-Chromium)  */
+  user-select:         none !important;
+
+  cursor: default !important;
+}
+
+/* ============================================================
+   §3  REVEAL ON HOVER (individual element)
+   ============================================================ */
+html.wpg-active [data-wpg-blur]:hover,
+html.wpg-active [data-wpg-blur]:focus-within {
+  -webkit-filter: none !important;
+          filter: none !important;
+
+  -webkit-transition:
+    -webkit-filter var(--wpg-reveal-dur) ease 0s !important;
+  -moz-transition:
+    filter var(--wpg-reveal-dur) ease 0s !important;
+  transition:
+    filter var(--wpg-reveal-dur) ease 0s !important;
+
+  -webkit-user-select: auto !important;
+  -moz-user-select:    auto !important;
+  -ms-user-select:     auto !important;
+  user-select:         auto !important;
+
+  cursor: auto !important;
+}
+
+/* ============================================================
+   §4  INSTANT-REVEAL MODE  (.wpg-no-delay on <html>)
+   ============================================================ */
+html.wpg-active.wpg-no-delay [data-wpg-blur] {
+  -webkit-transition: -webkit-filter 0.08s ease 0s !important;
+  -moz-transition:    filter 0.08s ease 0s !important;
+  transition:         filter 0.08s ease 0s !important;
+}
+
+html.wpg-active.wpg-no-delay [data-wpg-blur]:hover,
+html.wpg-active.wpg-no-delay [data-wpg-blur]:focus-within {
+  -webkit-transition: -webkit-filter 0.04s ease 0s !important;
+  -moz-transition:    filter 0.04s ease 0s !important;
+  transition:         filter 0.04s ease 0s !important;
+}
+
+/* ============================================================
+   §5  HOVER-ALL MODE  (.wpg-hover-all on <html>)
+   Reveals every blurred element while cursor is over the app.
+   ============================================================ */
+html.wpg-active.wpg-hover-all #app:hover                         [data-wpg-blur],
+html.wpg-active.wpg-hover-all #main:hover                        [data-wpg-blur],
+html.wpg-active.wpg-hover-all [data-testid="app-wrapper"]:hover  [data-wpg-blur],
+html.wpg-active.wpg-hover-all body:hover                         [data-wpg-blur] {
+  -webkit-filter: none !important;
+          filter: none !important;
+
+  -webkit-transition:
+    -webkit-filter var(--wpg-reveal-dur) ease 0s !important;
+  transition:
+    filter var(--wpg-reveal-dur) ease 0s !important;
+
+  -webkit-user-select: auto !important;
+  -moz-user-select:    auto !important;
+  user-select:         auto !important;
+}
+
+/* ============================================================
+   §6  CATEGORY-SPECIFIC TWEAKS
+   ============================================================ */
+
+/* Profile photos: round crop intact while blurred */
+html.wpg-active [data-wpg-blur][data-wpg-category="profilePhotos"] {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Typing area: allow interaction even while blurred */
+html.wpg-active [data-wpg-blur][data-wpg-category="typingArea"] {
+  pointer-events: auto !important;
+  cursor: text !important;
+}
+
+/* Media & profile photos: suppress alt-text colour bleed */
+html.wpg-active [data-wpg-blur][data-wpg-category="media"],
+html.wpg-active [data-wpg-blur][data-wpg-category="profilePhotos"] {
+  color: transparent !important;
+}
+
+/* ============================================================
+   §7  ACCESSIBILITY
+   ============================================================ */
+
+/* Respect system-level reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html.wpg-active [data-wpg-blur],
+  html.wpg-active [data-wpg-blur]:hover,
+  html.wpg-active [data-wpg-blur]:focus-within {
+    -webkit-transition: none !important;
+    -moz-transition:    none !important;
+    transition:         none !important;
+  }
+}
+
+/* Windows High Contrast / Forced Colours mode */
+@media (forced-colors: active) {
+  html.wpg-active [data-wpg-blur] {
+    forced-color-adjust: none;
+  }
+}
+
+/* ============================================================
+   §8  PRINT — always reveal (never print blurred content)
+   ============================================================ */
+@media print {
+  html.wpg-active [data-wpg-blur] {
+    -webkit-filter: none !important;
+            filter: none !important;
+    -webkit-user-select: auto !important;
+    -moz-user-select:    auto !important;
+    user-select:         auto !important;
+  }
+}

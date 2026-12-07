@@ -1,0 +1,53 @@
+# Dependencies and package-manager artifacts
+node_modules/
+vendor/
+.npm/
+.pnpm-store/
+.yarn/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build and browser-extension packages
+build/
+dist/
+release/
+web-ext-artifacts/
+.web-ext-artifacts/
+*.crx
+*.xpi
+*.safariextz
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs, coverage, and caches
+logs/
+*.log
+coverage/
+.nyc_output/
+.cache/
+tmp/
+temp/
+
+# Operating-system files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+
+# Editors and IDEs
+.idea/
+*.swp
+*.swo
+*~

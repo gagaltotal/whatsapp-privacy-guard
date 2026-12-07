@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "WhatsApp Privacy Guard",
+  "short_name": "WA Privacy",
+  "version": "2.0.0",
+  "description": "Blurs sensitive WhatsApp Web content in public. Hover to reveal. Toggle with Alt+X. Works on Chrome, Edge, Firefox, Brave, Opera, Vivaldi, Samsung Internet, Safari, and all Chromium-based browsers.",
+
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+
+  "host_permissions": [
+    "https://web.whatsapp.com/*"
+  ],
+
+  "content_scripts": [
+    {
+      "matches":    ["https://web.whatsapp.com/*"],
+      "js": [
+        "lib/browser-compat.js",
+        "content/content.js"
+      ],
+      "css":        ["content/styles.css"],
+      "run_at":     "document_idle",
+      "all_frames": false
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "WhatsApp Privacy Guard",
+    "default_icon": {
+      "16":  "icons/icon16.png",
+      "32":  "icons/icon32.png",
+      "48":  "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'"
+  },
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id":                 "whatsapp-privacy-guard@wpg.extension",
+      "strict_min_version": "109.0"
+    },
+    "gecko_android": {
+      "strict_min_version": "120.0"
+    }
+  },
+
+  "icons": {
+    "16":  "icons/icon16.png",
+    "32":  "icons/icon32.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

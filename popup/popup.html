@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none';">
+  <title>WhatsApp Privacy Guard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<div class="popup" id="js-popup" role="main">
+
+  <!-- HEADER -->
+  <header class="popup__header">
+    <div class="header__brand">
+      <div class="header__logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11 2L3 5.5V11C3 15.418 6.582 19.418 11 20C15.418 19.418 19 15.418 19 11V5.5L11 2Z"
+                fill="#00A884" fill-opacity="0.9"/>
+          <path d="M11 2L3 5.5V11C3 15.418 6.582 19.418 11 20C15.418 19.418 19 15.418 19 11V5.5L11 2Z"
+                stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <circle cx="11" cy="10.5" r="2.2" fill="white" fill-opacity="0.9"/>
+          <rect x="10.1" y="12" width="1.8" height="2.5" rx="0.9" fill="white" fill-opacity="0.9"/>
+        </svg>
+      </div>
+      <div class="header__names">
+        <h1 class="header__title">Privacy Guard</h1>
+        <p class="header__sub">WhatsApp Web</p>
+      </div>
+    </div>
+
+    <label class="toggle toggle--lg" for="js-main-toggle" title="Toggle privacy mode (Alt+X)">
+      <input  type="checkbox" id="js-main-toggle" class="toggle__input"
+              role="switch" aria-label="Enable privacy mode" aria-checked="true">
+      <span class="toggle__track" aria-hidden="true">
+        <span class="toggle__thumb"></span>
+      </span>
+    </label>
+  </header>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar" id="js-status-bar" role="status" aria-live="polite">
+    <span class="status-bar__icon" id="js-status-icon" aria-hidden="true">🔒</span>
+    <span class="status-bar__text" id="js-status-text">Privacy Mode Active</span>
+    <kbd  class="status-bar__kbd"  aria-label="Keyboard shortcut: Alt+X">Alt+X</kbd>
+  </div>
+
+  <!-- NOT-ON-WHATSAPP WARNING -->
+  <div class="warning-bar" id="js-warning" role="alert" hidden>
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+      <path d="M7.5 1.5L14 13.5H1L7.5 1.5Z" stroke="#f59e0b" stroke-width="1.4"
+            fill="none" stroke-linejoin="round"/>
+      <line x1="7.5" y1="6" x2="7.5" y2="9.5" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="7.5" cy="11.5" r="0.75" fill="#f59e0b"/>
+    </svg>
+    <span>Open WhatsApp Web to activate privacy features.</span>
+  </div>
+
+  <!-- BODY -->
+  <div class="popup__body" id="js-body">
+
+    <!-- Loading spinner -->
+    <div class="popup--loading" id="js-loading" aria-label="Loading…">
+      <div class="spinner" aria-hidden="true"></div>
+    </div>
+
+    <!-- Settings (revealed after load) -->
+    <div id="js-settings" hidden>
+
+      <!-- §A Elements to Blur -->
+      <section class="section" aria-labelledby="sec-blur-title">
+        <h2 class="section__title" id="sec-blur-title">
+          <svg class="section__icon" width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M4 6.5L6 8.5L9.5 4.5" stroke="currentColor" stroke-width="1.3"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Elements to Blur
+        </h2>
+
+        <label class="row" for="js-blur-messages">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">💬</span>
+            <div class="row__labels">
+              <span class="row__label">Chat Messages</span>
+              <span class="row__desc">Individual message bubbles</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-blur-messages" class="toggle__input"
+                   data-setting="blurElements.messages" role="switch" aria-label="Blur chat messages">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+
+        <label class="row" for="js-blur-previews">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">📋</span>
+            <div class="row__labels">
+              <span class="row__label">Message Previews</span>
+              <span class="row__desc">Sidebar last-message snippets</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-blur-previews" class="toggle__input"
+                   data-setting="blurElements.chatPreviews" role="switch" aria-label="Blur message previews">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+
+        <label class="row" for="js-blur-media">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">🖼️</span>
+            <div class="row__labels">
+              <span class="row__label">Media</span>
+              <span class="row__desc">Images, videos, stickers</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-blur-media" class="toggle__input"
+                   data-setting="blurElements.media" role="switch" aria-label="Blur media">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+
+        <label class="row" for="js-blur-photos">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">👤</span>
+            <div class="row__labels">
+              <span class="row__label">Profile Photos</span>
+              <span class="row__desc">Contact and group avatars</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-blur-photos" class="toggle__input"
+                   data-setting="blurElements.profilePhotos" role="switch" aria-label="Blur profile photos">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+
+        <label class="row" for="js-blur-groups">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">👥</span>
+            <div class="row__labels">
+              <span class="row__label">Group Names</span>
+              <span class="row__desc">Chat header title</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-blur-groups" class="toggle__input"
+                   data-setting="blurElements.groupNames" role="switch" aria-label="Blur group names">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+
+        <label class="row" for="js-blur-contacts">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">📇</span>
+            <div class="row__labels">
+              <span class="row__label">Contact Names</span>
+              <span class="row__desc">Names in the sidebar list</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-blur-contacts" class="toggle__input"
+                   data-setting="blurElements.contactNames" role="switch" aria-label="Blur contact names">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+
+        <label class="row" for="js-blur-typing">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">⌨️</span>
+            <div class="row__labels">
+              <span class="row__label">Typing Area</span>
+              <span class="row__desc">Message compose box</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-blur-typing" class="toggle__input"
+                   data-setting="blurElements.typingArea" role="switch" aria-label="Blur typing area">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+      </section>
+
+      <div class="section-sep" role="separator"></div>
+
+      <!-- §B Hover Behaviour -->
+      <section class="section" aria-labelledby="sec-behavior-title">
+        <h2 class="section__title" id="sec-behavior-title">
+          <svg class="section__icon" width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M6.5 3.5V6.5L8.5 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          Hover Behaviour
+        </h2>
+
+        <label class="row" for="js-no-delay">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">⚡</span>
+            <div class="row__labels">
+              <span class="row__label">Instant Reveal</span>
+              <span class="row__desc">Remove transition delay on hover</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-no-delay" class="toggle__input"
+                   data-setting="behavior.noDelay" role="switch" aria-label="Instant reveal">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+
+        <label class="row" for="js-hover-all">
+          <div class="row__info">
+            <span class="row__emoji" aria-hidden="true">👁️</span>
+            <div class="row__labels">
+              <span class="row__label">Reveal All on Hover</span>
+              <span class="row__desc">Show all when cursor is in app</span>
+            </div>
+          </div>
+          <div class="toggle toggle--sm" role="presentation">
+            <input type="checkbox" id="js-hover-all" class="toggle__input"
+                   data-setting="behavior.hoverAll" role="switch" aria-label="Reveal all on hover">
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </div>
+        </label>
+
+        <div class="slider-row" role="group" aria-labelledby="slider-lbl">
+          <div class="slider-row__head">
+            <span class="slider-row__label" id="slider-lbl">Blur Intensity</span>
+            <span class="slider-row__val"   id="js-blur-val" aria-live="polite">8px</span>
+          </div>
+          <input type="range" id="js-blur-strength" class="slider"
+                 min="2" max="20" step="1" value="8"
+                 aria-label="Blur intensity"
+                 aria-valuemin="2" aria-valuemax="20"
+                 aria-valuenow="8" aria-valuetext="8 pixels">
+          <div class="slider-row__marks" aria-hidden="true">
+            <span>Subtle</span><span>Heavy</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="popup__footer">
+    <span class="footer__copy">v2.0.0</span>
+    <button type="button" class="btn-reset" id="js-reset"
+            aria-label="Reset all settings to defaults">Reset defaults</button>
+  </footer>
+</div>
+
+<!--
+  Load order (critical):
+  1. lib/browser-compat.js  → defines WBC (must come first)
+  2. popup.js               → uses WBC
+  MV3 CSP forbids inline scripts, so all JS is in external files.
+-->
+<script src="../lib/browser-compat.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,595 @@
+/*
+ * WhatsApp Privacy Guard — Popup Stylesheet v2
+ * Browser support: Chrome, Edge, Brave, Opera, Vivaldi, Samsung Internet,
+ *                  Firefox, Waterfox, LibreWolf, Tor Browser,
+ *                  Safari 15.4+, Arc, Yandex Browser, Kiwi (Android)
+ *
+ * Vendor-prefix strategy (same as styles.css):
+ *   -webkit-  All WebKit / Blink engines (Chrome, Edge, Safari, Opera…)
+ *   -moz-     Firefox forks
+ *   -ms-      Legacy pre-Chromium Edge (kept for completeness)
+ */
+
+/* ============================================================
+   §1  RESET & CUSTOM PROPERTIES
+   ============================================================ */
+*, *::before, *::after {
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing:    border-box;
+  box-sizing:         border-box;
+  margin:  0;
+  padding: 0;
+}
+
+:root {
+  --c-bg-0:        #111820;
+  --c-bg-1:        #1a2230;
+  --c-bg-2:        #222d3d;
+  --c-bg-hover:    #2c3a4f;
+  --c-border:      rgba(255,255,255,0.07);
+  --c-accent:      #00A884;
+  --c-accent-dim:  #007a62;
+  --c-accent-glow: rgba(0,168,132,0.18);
+  --c-green-light: #25D366;
+  --c-text-0:      #e9edef;
+  --c-text-1:      #8696a0;
+  --c-text-2:      #4a5568;
+  --c-warn:        #f59e0b;
+  --c-danger:      #ef4444;
+
+  --sp-xs:  4px;
+  --sp-sm:  8px;
+  --sp-md: 14px;
+
+  --r-sm:  5px;
+  --r-md: 10px;
+  --r-lg: 14px;
+
+  /* Cross-browser safe font stack */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+          Arial, "Noto Sans", sans-serif;
+
+  --t-fast: 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+  --t-std:  0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  --popup-width: 318px;
+}
+
+/* ============================================================
+   §2  BASE
+   ============================================================ */
+html, body {
+  width: var(--popup-width);
+  font-family: var(--font);
+  font-size:   13px;
+  line-height: 1.5;
+  color:       var(--c-text-0);
+  background:  var(--c-bg-0);
+
+  /* Cross-browser text rendering */
+  -webkit-font-smoothing:  antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering:          optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body {
+  -webkit-animation: popupIn 0.14s ease-out both;
+          animation: popupIn 0.14s ease-out both;
+}
+
+@-webkit-keyframes popupIn {
+  from { opacity: 0; -webkit-transform: translateY(4px); transform: translateY(4px); }
+  to   { opacity: 1; -webkit-transform: translateY(0);   transform: translateY(0);   }
+}
+
+@keyframes popupIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* ============================================================
+   §3  LAYOUT SHELL
+   ============================================================ */
+.popup {
+  display:        -webkit-flex;
+  display:        -moz-flex;
+  display:        flex;
+  -webkit-flex-direction: column;
+  -moz-flex-direction:    column;
+  flex-direction: column;
+  min-height: 100px;
+}
+
+/* ============================================================
+   §4  HEADER
+   ============================================================ */
+.popup__header {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items:     center;
+          align-items:     center;
+  -webkit-justify-content: space-between;
+          justify-content: space-between;
+  padding: 13px var(--sp-md);
+  background:    var(--c-bg-1);
+  border-bottom: 1px solid var(--c-border);
+  gap: var(--sp-sm);
+}
+
+.header__brand {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items: center;
+          align-items: center;
+  gap:  10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.header__logo {
+  -webkit-flex-shrink: 0;
+          flex-shrink: 0;
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items:     center;
+          align-items:     center;
+  -webkit-justify-content: center;
+          justify-content: center;
+  width:  36px;
+  height: 36px;
+  background:    var(--c-accent-glow);
+  border-radius: var(--r-md);
+  border:        1px solid rgba(0,168,132,0.25);
+}
+
+.header__names {
+  display:                -webkit-flex;
+  display:                flex;
+  -webkit-flex-direction: column;
+          flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.header__title {
+  font-size:   15px;
+  font-weight: 700;
+  color:       var(--c-text-0);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow:    hidden;
+  text-overflow: ellipsis;
+}
+
+.header__sub {
+  font-size:   11px;
+  color:       var(--c-text-1);
+  line-height: 1.2;
+}
+
+/* ============================================================
+   §5  TOGGLE SWITCH — cross-browser
+   ============================================================ */
+.toggle {
+  position:    relative;
+  display:     -webkit-inline-flex;
+  display:     inline-flex;
+  -webkit-align-items: center;
+          align-items: center;
+  -webkit-flex-shrink: 0;
+          flex-shrink: 0;
+  cursor: pointer;
+}
+
+.toggle--lg { width: 46px; height: 26px; }
+.toggle--sm { width: 36px; height: 20px; }
+
+.toggle__input {
+  position:  absolute;
+  opacity:   0;
+  width:     100%;
+  height:    100%;
+  margin:    0;
+  cursor:    pointer;
+  z-index:   1;
+  /* Safari: prevent default appearance */
+  -webkit-appearance: none;
+  -moz-appearance:    none;
+  appearance:         none;
+}
+
+.toggle__track {
+  display:       block;
+  width:         100%;
+  height:        100%;
+  background:    var(--c-bg-2);
+  border:        1px solid var(--c-border);
+  border-radius: 100px;
+  -webkit-transition: background var(--t-fast), border-color var(--t-fast);
+  -moz-transition:    background var(--t-fast), border-color var(--t-fast);
+  transition:         background var(--t-fast), border-color var(--t-fast);
+  position: relative;
+}
+
+.toggle__thumb {
+  position:      absolute;
+  border-radius: 50%;
+  background:    var(--c-text-1);
+  -webkit-transition: -webkit-transform var(--t-std), background var(--t-fast);
+  -moz-transition:    transform var(--t-std), background var(--t-fast);
+  transition:         transform var(--t-std), background var(--t-fast);
+  -webkit-box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+          box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+
+/* Large sizes */
+.toggle--lg .toggle__thumb { left: 3px; top: 3px; width: 20px; height: 20px; }
+/* Small sizes */
+.toggle--sm .toggle__thumb { left: 3px; top: 3px; width: 14px; height: 14px; }
+
+/* Checked: large */
+.toggle--lg .toggle__input:checked ~ .toggle__track .toggle__thumb {
+  -webkit-transform: translateX(20px);
+          transform: translateX(20px);
+}
+/* Checked: small */
+.toggle--sm .toggle__input:checked ~ .toggle__track .toggle__thumb {
+  -webkit-transform: translateX(16px);
+          transform: translateX(16px);
+}
+
+.toggle__input:checked ~ .toggle__track {
+  background:   var(--c-accent);
+  border-color: var(--c-accent-dim);
+}
+.toggle__input:checked ~ .toggle__track .toggle__thumb { background: #fff; }
+
+/* Focus ring — :focus-visible (Chrome 86+, Firefox 85+, Safari 15.4+) */
+.toggle__input:focus-visible ~ .toggle__track {
+  outline:        2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+/* Fallback for browsers that don't support :focus-visible */
+.toggle__input:focus ~ .toggle__track {
+  outline:        2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+/* Remove redundant outline for mouse users in browsers that support :focus-visible */
+.toggle__input:focus:not(:focus-visible) ~ .toggle__track {
+  outline: none;
+}
+
+/* ============================================================
+   §6  STATUS BAR
+   ============================================================ */
+.status-bar {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items: center;
+          align-items: center;
+  gap:             var(--sp-sm);
+  padding:         7px var(--sp-md);
+  background:      rgba(0,168,132,0.10);
+  border-bottom:   1px solid rgba(0,168,132,0.18);
+  font-size:       12px;
+  font-weight:     500;
+  color:           var(--c-green-light);
+  -webkit-transition: background var(--t-std), border-color var(--t-std), color var(--t-std);
+  -moz-transition:    background var(--t-std), border-color var(--t-std), color var(--t-std);
+  transition:         background var(--t-std), border-color var(--t-std), color var(--t-std);
+}
+.status-bar--off {
+  background:   rgba(102,119,129,0.08);
+  border-color: var(--c-border);
+  color:        var(--c-text-1);
+}
+.status-bar__icon { font-size: 14px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.status-bar__text { flex: 1; }
+.status-bar__kbd {
+  font-family:   ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  font-size:     10px;
+  padding:       1px 5px;
+  background:    rgba(255,255,255,0.06);
+  border:        1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  color:         var(--c-text-2);
+  letter-spacing: 0.03em;
+  white-space:   nowrap;
+}
+
+/* ============================================================
+   §7  WARNING BANNER
+   ============================================================ */
+.warning-bar {
+  display:       -webkit-flex;
+  display:       flex;
+  -webkit-align-items: flex-start;
+          align-items: flex-start;
+  gap:           var(--sp-sm);
+  padding:       9px var(--sp-md);
+  background:    rgba(245,158,11,0.08);
+  border-bottom: 1px solid rgba(245,158,11,0.18);
+  font-size:     12px;
+  color:         var(--c-warn);
+  line-height:   1.45;
+}
+.warning-bar svg { -webkit-flex-shrink: 0; flex-shrink: 0; margin-top: 1px; }
+
+/* ============================================================
+   §8  CONTENT AREA
+   ============================================================ */
+.popup__body {
+  flex: 1;
+  overflow-y: auto;
+  /* Firefox scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-bg-hover) transparent;
+}
+/* WebKit scrollbar (Chrome, Edge, Safari, Opera) */
+.popup__body::-webkit-scrollbar       { width: 4px; }
+.popup__body::-webkit-scrollbar-track { background: transparent; }
+.popup__body::-webkit-scrollbar-thumb {
+  background:    var(--c-bg-hover);
+  border-radius: 100px;
+}
+
+/* ============================================================
+   §9  SETTINGS SECTIONS
+   ============================================================ */
+.section { padding: 11px var(--sp-md) 6px; }
+
+.section__title {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items: center;
+          align-items: center;
+  gap:             6px;
+  font-size:       10.5px;
+  font-weight:     600;
+  text-transform:  uppercase;
+  letter-spacing:  0.08em;
+  color:           var(--c-text-1);
+  margin-bottom:   8px;
+}
+.section__icon { opacity: 0.65; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.section-sep { height: 1px; background: var(--c-border); margin: 0 var(--sp-md); }
+
+/* ============================================================
+   §10  SETTINGS ROWS
+   ============================================================ */
+.row {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items:     center;
+          align-items:     center;
+  -webkit-justify-content: space-between;
+          justify-content: space-between;
+  padding:    6px 8px;
+  border-radius: var(--r-sm);
+  gap:        var(--sp-sm);
+  cursor:     pointer;
+  -webkit-transition: background var(--t-fast);
+  -moz-transition:    background var(--t-fast);
+  transition:         background var(--t-fast);
+  -webkit-user-select: none;
+  -moz-user-select:    none;
+  -ms-user-select:     none;
+  user-select:         none;
+}
+.row:hover  { background: var(--c-bg-hover); }
+.row:active { background: var(--c-bg-2); }
+
+.row__info {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items: center;
+          align-items: center;
+  gap:   10px;
+  flex:  1;
+  min-width: 0;
+}
+.row__emoji   { font-size: 16px; -webkit-flex-shrink: 0; flex-shrink: 0; width: 22px; text-align: center; line-height: 1; }
+.row__labels  { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; gap: 1px; min-width: 0; }
+.row__label   { font-size: 13px; font-weight: 500; color: var(--c-text-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row__desc    { font-size: 11px; color: var(--c-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ============================================================
+   §11  BLUR STRENGTH SLIDER — cross-browser
+   ============================================================ */
+.slider-row {
+  margin:        8px 0 4px;
+  padding:       10px 11px;
+  background:    var(--c-bg-1);
+  border-radius: var(--r-md);
+  border:        1px solid var(--c-border);
+}
+.slider-row__head {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-justify-content: space-between;
+          justify-content: space-between;
+  -webkit-align-items: center;
+          align-items: center;
+  margin-bottom: 9px;
+}
+.slider-row__label { font-size: 12.5px; font-weight: 500; color: var(--c-text-0); }
+.slider-row__val   {
+  font-family:  ui-monospace, "SF Mono", Consolas, monospace;
+  font-size:    12px;
+  font-weight:  600;
+  color:        var(--c-accent);
+  min-width:    30px;
+  text-align:   right;
+}
+
+/* Reset range (required for consistent cross-browser styling) */
+.slider {
+  -webkit-appearance: none;
+  -moz-appearance:    none;
+  appearance:         none;
+  width:              100%;
+  height:             4px;
+  border-radius:      100px;
+  outline:            none;
+  cursor:             pointer;
+  background-image: -webkit-linear-gradient(
+    left,
+    var(--c-accent) 0%,
+    var(--c-accent) var(--slider-pct, 50%),
+    var(--c-bg-hover) var(--slider-pct, 50%),
+    var(--c-bg-hover) 100%
+  );
+  background-image: linear-gradient(
+    to right,
+    var(--c-accent) 0%,
+    var(--c-accent) var(--slider-pct, 50%),
+    var(--c-bg-hover) var(--slider-pct, 50%),
+    var(--c-bg-hover) 100%
+  );
+  /* Prevent default track in Firefox */
+  border: none;
+}
+
+/* WebKit thumb (Chrome, Edge, Safari, Opera, Samsung Internet) */
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance:         none;
+  width:  16px;
+  height: 16px;
+  border-radius: 50%;
+  background:    var(--c-accent);
+  cursor:        pointer;
+  -webkit-box-shadow: 0 1px 6px rgba(0,0,0,0.4);
+          box-shadow: 0 1px 6px rgba(0,0,0,0.4);
+  -webkit-transition: background var(--t-fast), -webkit-transform var(--t-fast);
+          transition: background var(--t-fast), transform var(--t-fast);
+  margin-top: -6px; /* Centre on track in Chrome */
+}
+.slider::-webkit-slider-thumb:hover  { background: var(--c-green-light); -webkit-transform: scale(1.12); transform: scale(1.12); }
+.slider::-webkit-slider-thumb:active { -webkit-transform: scale(1.0); transform: scale(1.0); }
+
+/* WebKit track (must declare for Chrome/Safari to render) */
+.slider::-webkit-slider-runnable-track {
+  height:        4px;
+  border-radius: 100px;
+  background:    transparent;
+}
+
+/* Mozilla thumb (Firefox, Waterfox, LibreWolf) */
+.slider::-moz-range-thumb {
+  width:         16px;
+  height:        16px;
+  border-radius: 50%;
+  background:    var(--c-accent);
+  cursor:        pointer;
+  border:        none;
+  box-shadow:    0 1px 6px rgba(0,0,0,0.4);
+  transition:    background var(--t-fast), transform var(--t-fast);
+}
+.slider::-moz-range-thumb:hover { background: var(--c-green-light); }
+
+/* Mozilla track */
+.slider::-moz-range-track {
+  height:        4px;
+  border-radius: 100px;
+  background:    var(--c-bg-hover);
+}
+
+/* Focus ring — cross-browser */
+.slider:focus-visible,
+.slider:focus {
+  outline:        2px solid var(--c-accent);
+  outline-offset: 3px;
+  border-radius:  100px;
+}
+.slider:focus:not(:focus-visible) { outline: none; }
+
+.slider-row__marks {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-justify-content: space-between;
+          justify-content: space-between;
+  margin-top: 5px;
+  font-size:  10px;
+  color:      var(--c-text-2);
+}
+
+/* ============================================================
+   §12  FOOTER
+   ============================================================ */
+.popup__footer {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items:     center;
+          align-items:     center;
+  -webkit-justify-content: space-between;
+          justify-content: space-between;
+  padding:    9px var(--sp-md);
+  background: var(--c-bg-1);
+  border-top: 1px solid var(--c-border);
+}
+.footer__copy { font-size: 10.5px; color: var(--c-text-2); }
+
+.btn-reset {
+  font-family: var(--font);
+  font-size:   11px;
+  font-weight: 500;
+  color:       var(--c-text-1);
+  background:  none;
+  border:      1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  padding:     3px 9px;
+  cursor:      pointer;
+  -webkit-transition: all var(--t-fast);
+  -moz-transition:    all var(--t-fast);
+  transition:         all var(--t-fast);
+  line-height: 1.4;
+  /* Normalize button across browsers */
+  -webkit-appearance: none;
+  -moz-appearance:    none;
+  appearance:         none;
+}
+.btn-reset:hover  { color: var(--c-warn); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.07); }
+.btn-reset:active { -webkit-transform: scale(0.95); transform: scale(0.95); }
+
+/* ============================================================
+   §13  DISABLED / LOADING STATE
+   ============================================================ */
+.popup--disabled .popup__body {
+  opacity:        0.42;
+  pointer-events: none;
+  -webkit-transition: opacity var(--t-std);
+          transition: opacity var(--t-std);
+}
+.popup--loading .popup__body {
+  display:         -webkit-flex;
+  display:         flex;
+  -webkit-align-items:     center;
+          align-items:     center;
+  -webkit-justify-content: center;
+          justify-content: center;
+  min-height: 80px;
+}
+.spinner {
+  width:         22px;
+  height:        22px;
+  border:        2.5px solid var(--c-bg-hover);
+  border-top-color: var(--c-accent);
+  border-radius: 50%;
+  -webkit-animation: spin 0.7s linear infinite;
+          animation: spin 0.7s linear infinite;
+}
+@-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); transform: rotate(360deg); } }
+@keyframes         spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   §14  ACCESSIBILITY
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    -webkit-animation-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+    -webkit-transition-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+  }
+}
